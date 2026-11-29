@@ -35,8 +35,6 @@ namespace StpFoodBlazor.Helpers
         }
 
         public const string DEFAULT_SHEET_ID_VARIABLE = "APPCONFIG__SHEETID";
-        public const string SNELRAND_SHEET_ID_VARIABLE = "APPCONFIG__SNELRANDSHEETID";
-
         public static string GetUrl(string? tabName, string sheetIdVariable = DEFAULT_SHEET_ID_VARIABLE)
         {
             if (string.IsNullOrEmpty(tabName))

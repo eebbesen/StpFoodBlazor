@@ -28,8 +28,7 @@ namespace StpFoodBlazorTest.Services
         {
             Environment.SetEnvironmentVariable("APPCONFIG__SHEETSURL", "http://test-sheets-url");
             Environment.SetEnvironmentVariable("APPCONFIG__SHEETID", "test-sheet-id");
-            Environment.SetEnvironmentVariable("APPCONFIG__SNELRANDSHEETID", "test-snelrand-sheet-id");
-            _testUrl = Helper.GetUrl("Deals", Helper.SNELRAND_SHEET_ID_VARIABLE);
+            _testUrl = Helper.GetUrl("deals_snelrand");
             _messageHandlerMock = new MockHttpMessageHandler();
             _memoryCache = new MemoryCache(new MemoryCacheOptions());
             var config = new ConfigurationBuilder()
@@ -49,10 +48,10 @@ namespace StpFoodBlazorTest.Services
         }
 
         [Fact]
-        public void Url_UsesSnelrandSheetId()
+        public void Url_UsesDefaultSheetIdAndSnelrandDealsTab()
         {
-            Assert.Contains("sheet_id=test-snelrand-sheet-id", _testUrl);
-            Assert.Contains("tab_name=Deals", _testUrl);
+            Assert.Contains("sheet_id=test-sheet-id", _testUrl);
+            Assert.Contains("tab_name=deals_snelrand", _testUrl);
         }
 
         [Fact]

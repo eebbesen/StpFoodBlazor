@@ -2,18 +2,27 @@
 // Set the constants below, then add an installable onChange trigger:
 //   Triggers > Add Trigger > onSheetChange | From spreadsheet | On change
 //
+// IMPORTANT:
+// This script assumes one spreadsheet contains all tabs you want to invalidate from.
+//
 // TAB_KEYS maps each tab name (lowercase) to the cache key it invalidates.
 // Changes to any other tab are ignored.
 //
-// Main sheet:     { "deals": "deals", "giftcards": "giftcards" }
-// Snelling sheet: { "deals": "deals_snelrand" }
+// Example:
+// "deals": "deals"
+// "giftcards": "giftcards"
+// "deals_snelrand": "deals_snelrand"
 
 const APP_URLS = [
   "https://your-app-1.azurewebsites.net/api/cache/invalidate",
   "https://your-app-2.azurewebsites.net/api/cache/invalidate"
 ];
 const CACHE_INVALIDATION_KEY = "your-secret-key-here";
-const TAB_KEYS = { "deals": "deals", "giftcards": "giftcards" };
+const TAB_KEYS = {
+  "deals": "deals",
+  "giftcards": "giftcards",
+  "deals_snelrand": "deals_snelrand"
+};
 
 function onSheetChange(e) {
   var sheetName = e.source.getActiveSheet().getName().toLowerCase();

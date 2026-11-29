@@ -44,11 +44,20 @@ The backing Google Sheet requires the following tabs and corresponding column he
     * Deal Starts
     * Deal Ends
 
+* deals_snelrand
+    * Day
+    * Name
+    * Deal
+    * Happy Hour
+    * Alcohol
+    * Url
+    * Start
+    * End
+
 
 ## Environment Variables
 
 `SHEETID` is the Google Sheet ID from which data will be read.
-`SNELRANDSHEETID` is the Google Sheet ID for the Snelling deals shown at `/deals_snelrand`. It needs a `Deals` tab with the same columns as above.
 `SHEETSURL` is the URL of the service that retrieves the data from the Google Sheet.
 `HOLIDAYURL` is the URL of the service that retrieves holiday data (e.g., https://DOMAIN.azurewebsites.net/api).
 `CACHEINVALIDATIONKEY` is the secret that allows the cache to be invalidated.
@@ -56,7 +65,6 @@ The backing Google Sheet requires the following tabs and corresponding column he
 `RENDER_GIT_COMMIT`, `GITHUB_SHA`, or `SOURCE_VERSION` (optional) can be set by your deployment platform to show the deployed git SHA on the About page.
 
     APPCONFIG__SHEETID
-    APPCONFIG__SNELRANDSHEETID
     APPCONFIG__SHEETSURL
     APPCONFIG__HOLIDAYURL
     APPCONFIG__CACHEINVALIDATIONKEY
@@ -86,6 +94,8 @@ Caches can be invalidated when the underlying data changes if you add scripting 
 ### Google Sheets script
 
 See [scripts/sheets-cache-invalidation.gs](scripts/sheets-cache-invalidation.gs)
+Set `TAB_KEYS` in the script so tab names map to the correct cache keys (for example, `deals`, `giftcards`, and `deals_snelrand`).
+Use `deals_snelrand` as the tab name for Snelling deals and map it to the `deals_snelrand` cache key.
 
 ### Invalidate all sheet caches
 
