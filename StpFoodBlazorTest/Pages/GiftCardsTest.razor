@@ -6,6 +6,8 @@
 @using StpFoodBlazor.Models
 @using StpFoodBlazor.Services
 @using StpFoodBlazorTest.Services
+@using System
+@using System.Globalization
 
 @code {
 
@@ -64,34 +66,32 @@
         var cut = ctx.Render(@<GiftCards />);
         var elements = getElements(cut);
 
-        Assert.Equal("1881 by Lake Elmo Inn", elements.Children[0].Children[0].InnerHtml);
-        Assert.Equal("Buy $100 get $20", elements.Children[0].Children[1].InnerHtml);
-        Assert.Equal("$20 valid 01/01/2025 - 04/30/2025", elements.Children[0].Children[2].InnerHtml);
-        Assert.Equal("12/24/2024", elements.Children[0].Children[3].InnerHtml);
+        Assert.Equal("D'Amico &amp; Sons", elements.Children[0].Children[0].InnerHtml);
+        Assert.Equal("Buy $100 get $10", elements.Children[0].Children[1].InnerHtml);
+        Assert.Equal("$10 valid 01/02/2025 - 12/30/2025", elements.Children[0].Children[2].InnerHtml);
+        Assert.Equal("12/23/2024", elements.Children[0].Children[3].InnerHtml);
     }
 
     [Fact]
-    public void GiftCardsShouldSortByNameAndFilterByEndDate20241210()
+    public void GiftCardsShouldSortByEndDateAndFilterByEndDate20241210()
     {
         timeService.CurrentDate = new DateTime(2024, 12, 10);
         var cut = ctx.Render(@<GiftCards />);
         var elements = getElements(cut);
 
         Assert.Equal(30, elements.ChildElementCount);
-        Assert.Equal("1881 by Lake Elmo Inn", elements.Children[0].Children[0].InnerHtml);
-        Assert.Equal("Wild Bill Sports Saloon", elements.Children[29].Children[0].InnerHtml);
+        AssertSortedByEndDate(elements);
     }
 
     [Fact]
-    public void GiftCardsShouldSortByNameAndFilterByEndDate20241201()
+    public void GiftCardsShouldSortByEndDateAndFilterByEndDate20241201()
     {
         timeService.CurrentDate = new DateTime(2024, 12, 01);
         var cut = ctx.Render(@<GiftCards />);
         var elements = getElements(cut);
 
         Assert.Equal(37, elements.ChildElementCount);
-        Assert.Equal("1881 by Lake Elmo Inn", elements.Children[0].Children[0].InnerHtml);
-        Assert.Equal("Wild Bill Sports Saloon", elements.Children[36].Children[0].InnerHtml);
+        AssertSortedByEndDate(elements);
     }
 
     [Fact]
@@ -110,5 +110,29 @@
     private IElement getElements(IRenderedFragment cut)
     {
         return cut.WaitForElement("#giftcards_table_body", TimeSpan.FromSeconds(5));
+    }
+
+    private static readonly string[] EndDateFormats = ["M/d/yyyy", "MM/dd/yyyy", "yyyy-MM-dd"];
+
+    private static void AssertSortedByEndDate(IElement elements)
+    {
+        DateOnly? previousDate = null;
+        bool foundNullDate = false;
+
+        for (int i = 0; i < elements.Children.Length; i++)
+        {
+            var endDateText = elements.Children[i].Children[3].InnerHtml;
+            var hasDate = DateOnly.TryParseExact(endDateText, EndDateFormats, CultureInfo.InvariantCulture, DateTimeStyles.None, out var currentDate);
+
+            if (!hasDate)
+            {
+                foundNullDate = true;
+                continue;
+            }
+
+            Assert.False(foundNullDate);
+            Assert.True(previousDate == null || previousDate <= currentDate);
+            previousDate = currentDate;
+        }
     }
 }
