@@ -12,7 +12,7 @@ namespace StpFoodBlazor.Services
             httpClient,
             logger,
             CacheKeys.DealsSnelrand,
-            Helper.GetUrl("Deals", Helper.SNELRAND_SHEET_ID_VARIABLE),
+            Helper.GetUrl("deals_snelrand"),
             TimeSpan.FromMinutes(config.GetValue<int>("CacheDuration:DealsSnelrandMinutes", 200))), ISnelrandDealService
     {
     }

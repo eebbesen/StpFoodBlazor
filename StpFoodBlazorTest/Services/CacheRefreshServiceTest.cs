@@ -36,7 +36,6 @@ namespace StpFoodBlazorTest.Services
         {
             Environment.SetEnvironmentVariable("APPCONFIG__SHEETSURL", "http://test-sheets-url");
             Environment.SetEnvironmentVariable("APPCONFIG__SHEETID", "test-sheet-id");
-            Environment.SetEnvironmentVariable("APPCONFIG__SNELRANDSHEETID", "test-snelrand-sheet-id");
 
             _cache = new MemoryCache(new MemoryCacheOptions());
             _logger = Substitute.For<ILogger<CacheRefreshService>>();
@@ -70,7 +69,7 @@ namespace StpFoodBlazorTest.Services
             _service = new CacheRefreshService(_dealService, _snelrandDealService, _giftCardService, _holidayService, _logger);
 
             _dealUrl = StpFoodBlazor.Helpers.Helper.GetUrl("Deals");
-            _snelrandDealUrl = StpFoodBlazor.Helpers.Helper.GetUrl("Deals", StpFoodBlazor.Helpers.Helper.SNELRAND_SHEET_ID_VARIABLE);
+            _snelrandDealUrl = StpFoodBlazor.Helpers.Helper.GetUrl("deals_snelrand");
             _giftCardUrl = StpFoodBlazor.Helpers.Helper.GetUrl("giftcards");
             _holidayUrl = "http://test-holiday-url/today/";
         }
