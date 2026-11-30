@@ -29,6 +29,26 @@
     }
     else
     {
+        <fieldset class="mb-3" aria-label="Sort gift card deals">
+            <legend class="visually-hidden">Sort gift card deals</legend>
+            <div class="btn-group" role="group" aria-label="Sort options">
+                <button id="giftcards_sort_place"
+                        type="button"
+                        class=@GetSortButtonClass(GiftCardSortBy.NameThenDeal)
+                        aria-pressed=@(currentSortBy == GiftCardSortBy.NameThenDeal)
+                        @onclick="() => UpdateSort(GiftCardSortBy.NameThenDeal)">
+                    Place
+                </button>
+                <button id="giftcards_sort_ends"
+                        type="button"
+                        class=@GetSortButtonClass(GiftCardSortBy.EndDateThenNameThenDeal)
+                        aria-pressed=@(currentSortBy == GiftCardSortBy.EndDateThenNameThenDeal)
+                        @onclick="() => UpdateSort(GiftCardSortBy.EndDateThenNameThenDeal)">
+                    Ends
+                </button>
+            </div>
+        </fieldset>
+
         <div role="table" aria-label="Gift card deals">
             <GiftCardsTableHeader />
             <GiftCardsTableBody giftcards="@giftcards"/>
@@ -38,6 +58,7 @@
 
 @code {
     private GiftCard[]? giftcards;
+    private GiftCardSortBy currentSortBy = GiftCardSortBy.NameThenDeal;
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
@@ -54,7 +75,7 @@
     {
         if (giftcards != null)
         {
-            giftcards = GiftCardSorter.Sort(giftcards, GiftCardSortBy.EndDateThenNameThenDeal);
+            giftcards = GiftCardSorter.Sort(giftcards, currentSortBy);
         }
     }
 
@@ -63,5 +84,17 @@
         GiftCardFilter giftCardFilter = new GiftCardFilter(TimeServiceImpl);
         giftCardFilter.GiftCards = giftcards;
         giftcards = giftCardFilter.Filter();
+    }
+
+    private void UpdateSort(GiftCardSortBy sortBy)
+    {
+        currentSortBy = sortBy;
+        SortGiftCards();
+    }
+
+    private string GetSortButtonClass(GiftCardSortBy sortBy)
+    {
+        var isActive = currentSortBy == sortBy;
+        return isActive ? "btn btn-primary" : "btn btn-outline-primary";
     }
 }

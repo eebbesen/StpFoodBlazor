@@ -8,6 +8,7 @@
 @using StpFoodBlazorTest.Services
 @using System
 @using System.Globalization
+@using System.Linq
 
 @code {
 
@@ -66,31 +67,53 @@
         var cut = ctx.Render(@<GiftCards />);
         var elements = getElements(cut);
 
-        Assert.Equal("D'Amico &amp; Sons", elements.Children[0].Children[0].InnerHtml);
-        Assert.Equal("Buy $100 get $10", elements.Children[0].Children[1].InnerHtml);
-        Assert.Equal("$10 valid 01/02/2025 - 12/30/2025", elements.Children[0].Children[2].InnerHtml);
-        Assert.Equal("12/23/2024", elements.Children[0].Children[3].InnerHtml);
+        Assert.Equal("1881 by Lake Elmo Inn", elements.Children[0].Children[0].InnerHtml);
+        Assert.Equal("Buy $100 get $20", elements.Children[0].Children[1].InnerHtml);
+        Assert.Equal("$20 valid 01/01/2025 - 04/30/2025", elements.Children[0].Children[2].InnerHtml);
+        Assert.Equal("12/24/2024", elements.Children[0].Children[3].InnerHtml);
     }
 
     [Fact]
-    public void GiftCardsShouldSortByEndDateAndFilterByEndDate20241210()
+    public void GiftCardsShouldSortByNameAndFilterByEndDate20241210()
     {
         timeService.CurrentDate = new DateTime(2024, 12, 10);
         var cut = ctx.Render(@<GiftCards />);
         var elements = getElements(cut);
 
         Assert.Equal(30, elements.ChildElementCount);
-        AssertSortedByEndDate(elements);
+        AssertSortedByNameThenDeal(elements);
     }
 
     [Fact]
-    public void GiftCardsShouldSortByEndDateAndFilterByEndDate20241201()
+    public void GiftCardsShouldSortByNameAndFilterByEndDate20241201()
     {
         timeService.CurrentDate = new DateTime(2024, 12, 01);
         var cut = ctx.Render(@<GiftCards />);
         var elements = getElements(cut);
 
         Assert.Equal(37, elements.ChildElementCount);
+        AssertSortedByNameThenDeal(elements);
+    }
+
+    [Fact]
+    public void GiftCardsShouldSortByEndDateWhenEndsSortSelected()
+    {
+        timeService.CurrentDate = new DateTime(2024, 12, 10);
+        var cut = ctx.Render(@<GiftCards />);
+
+        var placeSortButton = cut.WaitForElement("#giftcards_sort_place", TimeSpan.FromSeconds(5));
+        var endsSortButton = cut.WaitForElement("#giftcards_sort_ends", TimeSpan.FromSeconds(5));
+
+        Assert.Contains("btn-primary", placeSortButton.ClassList);
+        Assert.Contains("btn-outline-primary", endsSortButton.ClassList);
+
+        endsSortButton.Click();
+
+        var elements = getElements(cut);
+
+        Assert.Equal(30, elements.ChildElementCount);
+        Assert.Contains("btn-outline-primary", cut.Find("#giftcards_sort_place").ClassList);
+        Assert.Contains("btn-primary", cut.Find("#giftcards_sort_ends").ClassList);
         AssertSortedByEndDate(elements);
     }
 
@@ -133,6 +156,28 @@
             Assert.False(foundNullDate);
             Assert.True(previousDate == null || previousDate <= currentDate);
             previousDate = currentDate;
+        }
+    }
+
+    private static void AssertSortedByNameThenDeal(IElement elements)
+    {
+        var rows = elements.Children
+            .Select(row => new
+            {
+                Name = row.Children[0].InnerHtml,
+                Deal = row.Children[1].InnerHtml
+            })
+            .ToArray();
+
+        var expectedRows = rows
+            .OrderBy(row => row.Name, StringComparer.Ordinal)
+            .ThenBy(row => row.Deal, StringComparer.Ordinal)
+            .ToArray();
+
+        for (int i = 0; i < rows.Length; i++)
+        {
+            Assert.Equal(expectedRows[i].Name, rows[i].Name);
+            Assert.Equal(expectedRows[i].Deal, rows[i].Deal);
         }
     }
 }
