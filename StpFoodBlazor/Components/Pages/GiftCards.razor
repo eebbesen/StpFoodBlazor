@@ -29,9 +29,9 @@
     }
     else
     {
-        <fieldset class="mb-3" aria-label="Sort gift card deals">
-            <legend class="visually-hidden">Sort gift card deals</legend>
-            <div class="btn-group" role="group" aria-label="Sort options">
+        <div class="mb-3 d-flex align-items-center gap-2">
+            <span id="giftcards_sort_label" class="fs-6">Sort rows by</span>
+            <div class="btn-group" role="group" aria-labelledby="giftcards_sort_label">
                 <button id="giftcards_sort_place"
                         type="button"
                         class=@GetSortButtonClass(GiftCardSortBy.NameThenDeal)
@@ -47,7 +47,7 @@
                     Ends
                 </button>
             </div>
-        </fieldset>
+        </div>
 
         <div role="table" aria-label="Gift card deals">
             <GiftCardsTableHeader />
