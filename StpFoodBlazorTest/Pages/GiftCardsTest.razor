@@ -6,6 +6,9 @@
 @using StpFoodBlazor.Models
 @using StpFoodBlazor.Services
 @using StpFoodBlazorTest.Services
+@using System
+@using System.Globalization
+@using System.Linq
 
 @code {
 
@@ -78,8 +81,7 @@
         var elements = getElements(cut);
 
         Assert.Equal(30, elements.ChildElementCount);
-        Assert.Equal("1881 by Lake Elmo Inn", elements.Children[0].Children[0].InnerHtml);
-        Assert.Equal("Wild Bill Sports Saloon", elements.Children[29].Children[0].InnerHtml);
+        AssertSortedByNameThenDeal(elements);
     }
 
     [Fact]
@@ -90,8 +92,29 @@
         var elements = getElements(cut);
 
         Assert.Equal(37, elements.ChildElementCount);
-        Assert.Equal("1881 by Lake Elmo Inn", elements.Children[0].Children[0].InnerHtml);
-        Assert.Equal("Wild Bill Sports Saloon", elements.Children[36].Children[0].InnerHtml);
+        AssertSortedByNameThenDeal(elements);
+    }
+
+    [Fact]
+    public void GiftCardsShouldSortByEndDateWhenEndsSortSelected()
+    {
+        timeService.CurrentDate = new DateTime(2024, 12, 10);
+        var cut = ctx.Render(@<GiftCards />);
+
+        var placeSortButton = cut.WaitForElement("#giftcards_sort_place", TimeSpan.FromSeconds(5));
+        var endsSortButton = cut.WaitForElement("#giftcards_sort_ends", TimeSpan.FromSeconds(5));
+
+        Assert.Contains("btn-primary", placeSortButton.ClassList);
+        Assert.Contains("btn-outline-primary", endsSortButton.ClassList);
+
+        endsSortButton.Click();
+
+        var elements = getElements(cut);
+
+        Assert.Equal(30, elements.ChildElementCount);
+        Assert.Contains("btn-outline-primary", cut.Find("#giftcards_sort_place").ClassList);
+        Assert.Contains("btn-primary", cut.Find("#giftcards_sort_ends").ClassList);
+        AssertSortedByEndDate(elements);
     }
 
     [Fact]
@@ -110,5 +133,51 @@
     private IElement getElements(IRenderedFragment cut)
     {
         return cut.WaitForElement("#giftcards_table_body", TimeSpan.FromSeconds(5));
+    }
+
+    private static readonly string[] EndDateFormats = ["M/d/yyyy", "MM/dd/yyyy", "yyyy-MM-dd"];
+
+    private static void AssertSortedByEndDate(IElement elements)
+    {
+        DateOnly? previousDate = null;
+        bool foundNullDate = false;
+
+        for (int i = 0; i < elements.Children.Length; i++)
+        {
+            var endDateText = elements.Children[i].Children[3].InnerHtml;
+            var hasDate = DateOnly.TryParseExact(endDateText, EndDateFormats, CultureInfo.InvariantCulture, DateTimeStyles.None, out var currentDate);
+
+            if (!hasDate)
+            {
+                foundNullDate = true;
+                continue;
+            }
+
+            Assert.False(foundNullDate);
+            Assert.True(previousDate == null || previousDate <= currentDate);
+            previousDate = currentDate;
+        }
+    }
+
+    private static void AssertSortedByNameThenDeal(IElement elements)
+    {
+        var rows = elements.Children
+            .Select(row => new
+            {
+                Name = row.Children[0].InnerHtml,
+                Deal = row.Children[1].InnerHtml
+            })
+            .ToArray();
+
+        var expectedRows = rows
+            .OrderBy(row => row.Name, StringComparer.Ordinal)
+            .ThenBy(row => row.Deal, StringComparer.Ordinal)
+            .ToArray();
+
+        for (int i = 0; i < rows.Length; i++)
+        {
+            Assert.Equal(expectedRows[i].Name, rows[i].Name);
+            Assert.Equal(expectedRows[i].Deal, rows[i].Deal);
+        }
     }
 }

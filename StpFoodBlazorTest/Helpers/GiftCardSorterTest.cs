@@ -68,5 +68,28 @@ namespace StpFoodBlazorTest.Helpers
             Assert.Single(sortedGiftCards);
             Assert.Equal("Urban Wok", sortedGiftCards[0].Name);
         }
+
+        [Fact]
+        public void Sort_SortsByEndDateWhenRequested()
+        {
+            var expectedOrder = new GiftCard[]
+            {
+                GiftCardFixtures.urbanWok,
+                GiftCardFixtures.byLakeElmoInn,
+                GiftCardFixtures.kincaids,
+                GiftCardFixtures.wildBills2,
+                GiftCardFixtures.wildBills
+            };
+
+            var sortedGiftCards = GiftCardSorter.Sort(
+                GiftCardFixtures.allGiftCards,
+                GiftCardSortBy.EndDateThenNameThenDeal);
+
+            for (int i = 0; i < expectedOrder.Length; i++)
+            {
+                Assert.Equal(expectedOrder[i].Name, sortedGiftCards[i].Name);
+                Assert.Equal(expectedOrder[i].Deal, sortedGiftCards[i].Deal);
+            }
+        }
     }
 }
