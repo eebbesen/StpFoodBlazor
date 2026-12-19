@@ -170,6 +170,9 @@ h1:focus:not(:focus-visible) {
 }
 
 .passport-card {
+    display: flex;
+    align-items: center;
+    justify-content: center;
     flex: 1 1 0;
     min-width: 8rem;
     padding: 0.25rem 1rem;
@@ -195,7 +198,7 @@ h1:focus:not(:focus-visible) {
     box-shadow: 0 0 0 5px rgba(0, 95, 204, 0.25);
 }
 
-.card-taco     { background: #c0392b; }
+.card-dspsb    { background: #c0392b; }
 .card-dumpling { background: #b7470e; }
 .card-puck     { background: #1a6b3a; }
 .card-vip      { background: #5a3e9e; }

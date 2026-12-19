@@ -69,12 +69,12 @@
     }
 
     [Fact]
-    public void ShouldRenderTaqueriaCard()
+    public void ShouldRenderDowntownStPaulSmallBusinessCard()
     {
-        var card = cut.Find(".card-taco");
+        var card = cut.Find(".card-dspsb");
 
-        Assert.Contains("Taqueria Tour", card.InnerHtml);
-        Assert.Contains("Taqueria Tour", card.GetAttribute("aria-label"));
+        Assert.Contains("Downtown Saint Paul Small Business Passport", card.InnerHtml);
+        Assert.Contains("Downtown Saint Paul Small Business Passport", card.GetAttribute("aria-label"));
     }
 
     [Fact]
