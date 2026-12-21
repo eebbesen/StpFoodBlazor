@@ -7,6 +7,7 @@
 @inject NavigationManager NavMan
 @inject IHolidayService HolidayServiceImpl
 @inject IGiftCardService GiftCardServiceImpl
+@inject ITimeService TimeServiceImpl
 @inject ILogger<MainLayout> Logger
 @inject IJSRuntime JS
 
@@ -75,12 +76,10 @@
         try
         {
             giftCards = await GiftCardServiceImpl.GetGiftCardsAsync();
-            var today = DateTime.Now;
-            var twoMoreDays = today.AddDays(2);
-            Dictionary<string, string[]> holidayData = await HolidayServiceImpl.GetHolidaysRangeAsync(
-                today.ToString("MM-dd"),
-                twoMoreDays.ToString("MM-dd"));
-            holidayStrings = Helper.BuildHolidayStrings(holidayData);
+            var today = TimeServiceImpl.GetCurrentDate();
+            var (startDate, endDate) = Helper.GetHolidayBannerRange(today);
+            Dictionary<string, string[]> holidayData = await HolidayServiceImpl.GetHolidaysRangeAsync(startDate, endDate);
+            holidayStrings = Helper.BuildHolidayStrings(holidayData, today);
         }
         catch (Exception ex)
         {

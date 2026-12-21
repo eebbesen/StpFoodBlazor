@@ -14,7 +14,8 @@ namespace StpFoodBlazor.Helpers
         public bool StartInfinity { get; set; } = false;
         public bool OnlyStartInfinity { get; set; } = false;
         public bool EndInfinity { get; set; } = false;
-        public DateTime Today { get; set; } = DateTime.Now.Date;
+        // The current date in Central time, from ITimeService.GetCurrentDate()
+        public required DateTime Today { get; set; }
 
         public DealEvent[] Filter()
         {
@@ -92,12 +93,12 @@ namespace StpFoodBlazor.Helpers
 
         private static DealEvent[] FilterByEndAndStartDates(
             DealEvent[] deals,
-            bool startInfinity = false,
-            bool endInfinity = false,
-            bool onlyStartInfinity = false,
-            DateTime? today = null)
+            bool startInfinity,
+            bool endInfinity,
+            bool onlyStartInfinity,
+            DateTime today)
         {
-            var now = today ?? DateTime.Now.Date;
+            var now = today.Date;
 
             if (onlyStartInfinity)
             {

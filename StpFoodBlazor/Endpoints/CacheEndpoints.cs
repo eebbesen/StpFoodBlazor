@@ -1,4 +1,5 @@
 using Microsoft.Extensions.Caching.Memory;
+using StpFoodBlazor.Helpers;
 using StpFoodBlazor.Services;
 using System.Security.Cryptography;
 
@@ -43,7 +44,7 @@ namespace StpFoodBlazor.Endpoints
             }
 
             foreach (var k in keysToInvalidate)
-                cache.Remove(k);
+                cache.RemoveGroup(k);
 
             _ = refreshService.RefreshAsync(keysToInvalidate)
                 .ContinueWith(
@@ -65,7 +66,7 @@ namespace StpFoodBlazor.Endpoints
             if (authResult is not null) return authResult;
 
             var allKeys = CacheKeys.SheetKeys;
-            var status = allKeys.ToDictionary(k => k, k => cache.TryGetValue(k, out _));
+            var status = allKeys.ToDictionary(k => k, k => cache.ContainsGroup(k));
 
             return Results.Ok(new CacheStatusResponse(status));
         }

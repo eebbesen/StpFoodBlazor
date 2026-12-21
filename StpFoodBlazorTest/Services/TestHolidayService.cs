@@ -15,6 +15,7 @@ namespace StpFoodBlazorTest.Services
         public Boolean LongRunning { get; set; } = false;
         public Boolean NoRecords { get; set; } = false;
         public Dictionary<string, string[]> Data { get; set; } = [];
+        public (string StartDate, string EndDate)? RequestedRange { get; private set; }
 
         public async Task<Dictionary<string, string[]>> GetTodaysHolidaysAsync()
         {
@@ -48,6 +49,8 @@ namespace StpFoodBlazorTest.Services
 
         public async Task<Dictionary<string, string[]>> GetHolidaysRangeAsync(string startDate, string endDate)
         {
+            RequestedRange = (startDate, endDate);
+
             if (NoRecords)
             {
                 return [];

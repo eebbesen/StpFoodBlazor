@@ -80,10 +80,10 @@ namespace StpFoodBlazorTest.Helpers
         [Fact]
         public void BuildHolidayStrings_WithNullOrEmptyHolidays_ReturnsEmptyArray()
         {
-            var result = Helper.BuildHolidayStrings(null!);
+            var result = Helper.BuildHolidayStrings(null!, DateTime.Now.Date);
             Assert.Empty(result);
 
-            result = Helper.BuildHolidayStrings([]);
+            result = Helper.BuildHolidayStrings([], DateTime.Now.Date);
             Assert.Empty(result);
         }
 
@@ -93,7 +93,7 @@ namespace StpFoodBlazorTest.Helpers
             var holiday = new Dictionary<string, string[]>
                 { { DateTime.Now.ToString(DATE_DASH_FORMAT), ["National Burrito Day"] } };
 
-            var result = Helper.BuildHolidayStrings(holiday);
+            var result = Helper.BuildHolidayStrings(holiday, DateTime.Now.Date);
             Assert.Equal("Today", result[0].DateText);
             Assert.Equal("National Burrito Day", result[0].HolidayNames);
         }
@@ -104,7 +104,7 @@ namespace StpFoodBlazorTest.Helpers
             var today = DateTime.Now;
             holidays.Add(today.AddDays(2).ToString(DATE_DASH_FORMAT), ["National Gyro Day"]);
 
-            var result = Helper.BuildHolidayStrings(holidays);
+            var result = Helper.BuildHolidayStrings(holidays, today.Date);
 
             Assert.Equal("Today", result[0].DateText);
             Assert.Equal("Make Lunch Count Day, National Peach Cobbler Day", result[0].HolidayNames);
@@ -114,6 +114,28 @@ namespace StpFoodBlazorTest.Helpers
 
             Assert.Equal(today.AddDays(2).ToString(DATE_SLASH_FORMAT), result[2].DateText);
             Assert.Equal("National Gyro Day", result[2].HolidayNames);
+        }
+
+        [Fact]
+        public void GetHolidayBannerRange_ShouldCoverTodayAndTheNextTwoDays()
+        {
+            Assert.Equal(("12-20", "12-22"), Helper.GetHolidayBannerRange(new DateTime(2026, 12, 20)));
+            Assert.Equal(("12-30", "01-01"), Helper.GetHolidayBannerRange(new DateTime(2026, 12, 30, 23, 0, 0)));
+        }
+
+        [Fact]
+        public void BuildHolidayStrings_ShouldLabelTodayFromTheDateGiven()
+        {
+            var holidays = new Dictionary<string, string[]>
+            {
+                { "2026-12-20", ["National Sangria Day"] },
+                { "2026-12-21", ["National French Fried Shrimp Day"] }
+            };
+
+            var result = Helper.BuildHolidayStrings(holidays, new DateTime(2026, 12, 21));
+
+            Assert.Equal("12/20", result[0].DateText);
+            Assert.Equal("Today", result[1].DateText);
         }
     }
 }

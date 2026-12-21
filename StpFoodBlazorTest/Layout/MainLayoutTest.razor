@@ -11,6 +11,7 @@
     private NavigationManager navMan;
     private TestHolidayService holidayService = new TestHolidayService();
     private TestGiftCardService giftCardService = new TestGiftCardService();
+    private TestTimeService timeService = new TestTimeService();
 
     public MainLayoutTest()
     {
@@ -22,6 +23,7 @@
         giftCardService.Data = CreateGiftCards();
         ctx.Services.AddSingleton<IHolidayService>(holidayService);
         ctx.Services.AddSingleton<IGiftCardService>(giftCardService);
+        ctx.Services.AddSingleton<ITimeService>(timeService);
         navMan = ctx.Services.GetRequiredService<FakeNavigationManager>();
     }
 
@@ -189,6 +191,17 @@
         var calls = ctx.JSInterop.Invocations;
         var toggleCall = calls.FirstOrDefault(c => c.Identifier == "themeManager.toggle");
         Assert.True(toggleCall != default);
+    }
+
+    [Fact]
+    public void MainLayoutShouldRequestFoodDaysFromTheCentralTimeDate()
+    {
+        // The site is in Central time, so New Year's Eve stays Dec 31 even when UTC is already Jan 1
+        timeService.CurrentDate = new DateTime(2026, 12, 31);
+
+        var cut = RenderMainLayout("/");
+
+        cut.WaitForAssertion(() => Assert.Equal(("12-31", "01-02"), holidayService.RequestedRange));
     }
 
     private void AssertCommon(IElement navbarItems)

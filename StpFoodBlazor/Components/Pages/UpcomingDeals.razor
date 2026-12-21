@@ -52,7 +52,7 @@
 
     private void FilterDeals()
     {
-        DealFilter filter = new DealFilter();
+        DealFilter filter = new DealFilter { Today = TimeServiceImpl.GetCurrentDate() };
         filter.Deals = deals;
         filter.Day = "";
         filter.OnlyStartInfinity = true;

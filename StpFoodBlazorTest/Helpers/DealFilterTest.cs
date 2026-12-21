@@ -11,14 +11,15 @@ namespace StpFoodBlazorTest.Helpers
     public class DealFilterTest : IAsyncLifetime
     {
         private DealEvent[] deals = [];
-        private DealFilter filter = new();
+        private DealFilter filter = new() { Today = DateTime.Now.Date };
 
         public async Task InitializeAsync()
         {
             deals = await GetDeals();
             filter = new DealFilter
             {
-                Deals = deals
+                Deals = deals,
+                Today = DateTime.Now.Date
             };
         }
 
@@ -27,7 +28,7 @@ namespace StpFoodBlazorTest.Helpers
         [Fact]
         public void ShouldHandleEmptyDeals()
         {
-            DealEvent[] filteredDeals = new DealFilter().Filter();
+            DealEvent[] filteredDeals = new DealFilter { Today = DateTime.Now.Date }.Filter();
 
             Assert.Empty(filteredDeals);
         }
@@ -308,6 +309,29 @@ namespace StpFoodBlazorTest.Helpers
             });
 
             Assert.Single(futureDeals);
+        }
+
+        [Fact]
+        public void ShouldUseTodayForStartAndEndDates()
+        {
+            var endsDec20 = new DealEvent { Name = "Ends Dec 20", Day = "Sunday", End = "12/20/2026" };
+            var startsDec21 = new DealEvent { Name = "Starts Dec 21", Day = "Monday", Start = "12/21/2026" };
+            var dealFilter = new DealFilter { Deals = [endsDec20, startsDec21], Today = new DateTime(2026, 12, 20) };
+
+            Assert.Equal([endsDec20], dealFilter.Filter());
+
+            dealFilter.Today = new DateTime(2026, 12, 21);
+
+            Assert.Equal([startsDec21], dealFilter.Filter());
+        }
+
+        [Fact]
+        public void ShouldIgnoreTimeOfDayInToday()
+        {
+            var endsDec20 = new DealEvent { Name = "Ends Dec 20", Day = "Sunday", End = "12/20/2026" };
+            var dealFilter = new DealFilter { Deals = [endsDec20], Today = new DateTime(2026, 12, 20, 23, 59, 0) };
+
+            Assert.Equal([endsDec20], dealFilter.Filter());
         }
 
         private static DateTime GetDateTimeForTests(string? date)
