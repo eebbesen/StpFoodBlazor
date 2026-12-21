@@ -3,11 +3,20 @@
 
 name: Test, assess, build and deploy ASP.Net Core app to Azure Web App - StpFoodBlazor
 
+# Deploys on every push to main, and again when a release tag like 0.12.0 is pushed,
+# so production picks up the tag's exact MinVer version without another merge.
 on:
   push:
     branches:
       - main
+    tags:
+      - '[0-9]+.[0-9]+.[0-9]+'
   workflow_dispatch:
+
+# A tag pushed right after a merge waits for the main deploy instead of racing it
+concurrency:
+  group: azure-deploy
+  cancel-in-progress: false
 
 jobs:
   test:
@@ -27,6 +36,15 @@ jobs:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0 # MinVer needs the git tags to compute the version
+
+      - name: Check the tag is on main
+        if: github.ref_type == 'tag'
+        shell: bash
+        run: |
+          if ! git merge-base --is-ancestor "$GITHUB_SHA" origin/main; then
+            echo "::error::Tag ${GITHUB_REF_NAME} is not on main. Tag a commit on main after its PR merges."
+            exit 1
+          fi
 
       - name: Set up .NET Core
         uses: actions/setup-dotnet@v4
