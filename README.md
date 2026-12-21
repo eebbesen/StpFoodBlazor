@@ -54,7 +54,6 @@ The backing Google Sheet requires the following tabs and corresponding column he
     * Start
     * End
 
-
 ## Environment Variables
 
 `SHEETID` is the Google Sheet ID from which data will be read.

@@ -47,6 +47,24 @@ namespace StpFoodBlazorTest.Helpers
             Assert.True(match.Success, $"Version '{version}' could not be parsed into parts");
         }
 
+        [Theory]
+        [InlineData("0.11.0+804bab6c0a5f7c6d1b2e3f4a5b6c7d8e9f0a1b2c")]
+        [InlineData("0.11.1-alpha.0.3+804bab6c0a5f7c6d1b2e3f4a5b6c7d8e9f0a1b2c")]
+        [InlineData("1.0.0-rc.1+804bab6c0a5f7c6d1b2e3f4a5b6c7d8e9f0a1b2c")]
+        public void VersionRegex_ShouldAcceptMinVerVersions(string version)
+        {
+            Assert.Matches(MyRegex(), version);
+        }
+
+        [Theory]
+        [InlineData("0.11+804bab6c0a5f7c6d1b2e3f4a5b6c7d8e9f0a1b2c")]
+        [InlineData("0.11.0")]
+        [InlineData("0.11.0-+804bab6c0a5f7c6d1b2e3f4a5b6c7d8e9f0a1b2c")]
+        public void VersionRegex_ShouldRejectMalformedVersions(string version)
+        {
+            Assert.DoesNotMatch(MyRegex(), version);
+        }
+
         [Fact]
         public void GetVersion_WithRenderGitCommit_UsesRenderGitCommit()
         {
@@ -74,7 +92,9 @@ namespace StpFoodBlazorTest.Helpers
             }
         }
 
-        [GeneratedRegex(@"^(\d+\.\d+\.\d+)\+([a-f0-9]{40})$")]
+        // MinVer gives a semantic version from the latest git tag, e.g. 0.11.0 on a tagged commit
+        // or 0.11.1-alpha.0.3 three commits later; the SDK appends +<commit sha>
+        [GeneratedRegex(@"^(\d+\.\d+\.\d+)(-[0-9A-Za-z-]+(\.[0-9A-Za-z-]+)*)?\+([a-f0-9]{40})$")]
         private static partial Regex MyRegex();
 
         [Fact]
