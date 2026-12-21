@@ -21,6 +21,7 @@ namespace StpFoodBlazorTest.Services
         private readonly IMemoryCache _memoryCache;
         private readonly HttpHolidayService _service;
         private readonly MockHttpMessageHandler _messageHandlerMock;
+        private readonly TestTimeService _timeService = new();
         private static readonly string URL_BASE = Environment.GetEnvironmentVariable("APPCONFIG__HOLIDAYURL") ?? "http://test-holiday-url";
         private static readonly string URL_TODAY = URL_BASE + "/today/";
         private static readonly string URL_RANGE = URL_BASE + "/range/?startDate=10-01&endDate=10-02";
@@ -46,7 +47,34 @@ namespace StpFoodBlazorTest.Services
                     ["CacheDuration:HolidaysMinutes"] = "400"
                 })
                 .Build();
-            _service = new HttpHolidayService(_memoryCache, new HttpClient(_messageHandlerMock), _logger, config);
+            _service = new HttpHolidayService(_memoryCache, new HttpClient(_messageHandlerMock), _logger, config, _timeService);
+        }
+
+        [Fact]
+        public void GetExpiry_ShouldEndAtMidnightCentral_WhenMidnightIsSooner()
+        {
+            _timeService.UtcNow = new DateTimeOffset(2026, 12, 21, 5, 30, 0, TimeSpan.Zero);
+            _timeService.NextMidnight = new DateTimeOffset(2026, 12, 21, 6, 0, 0, TimeSpan.Zero);
+
+            Assert.Equal(TimeSpan.FromMinutes(30), _service.GetExpiry());
+        }
+
+        [Fact]
+        public void GetExpiry_ShouldUseConfiguredDuration_WhenMidnightIsLater()
+        {
+            _timeService.UtcNow = new DateTimeOffset(2026, 12, 21, 6, 0, 0, TimeSpan.Zero);
+            _timeService.NextMidnight = new DateTimeOffset(2026, 12, 22, 6, 0, 0, TimeSpan.Zero);
+
+            Assert.Equal(TimeSpan.FromMinutes(400), _service.GetExpiry());
+        }
+
+        [Fact]
+        public void GetExpiry_ShouldStayPositive_WhenMidnightHasPassed()
+        {
+            _timeService.UtcNow = new DateTimeOffset(2026, 12, 21, 6, 0, 0, TimeSpan.Zero);
+            _timeService.NextMidnight = _timeService.UtcNow;
+
+            Assert.Equal(TimeSpan.FromSeconds(1), _service.GetExpiry());
         }
 
         [Fact]

@@ -65,7 +65,7 @@ namespace StpFoodBlazorTest.Services
             _dealService = new HttpDealService(_cache, new HttpClient(_dealHandler), Substitute.For<ILogger<HttpDealService>>(), dealConfig);
             _snelrandDealService = new HttpSnelrandDealService(_cache, new HttpClient(_snelrandDealHandler), Substitute.For<ILogger<HttpSnelrandDealService>>(), dealConfig);
             _giftCardService = new HttpGiftCardService(_cache, new HttpClient(_giftCardHandler), Substitute.For<ILogger<HttpGiftCardService>>(), giftCardConfig);
-            _holidayService = new HttpHolidayService(_cache, new HttpClient(_holidayHandler), Substitute.For<ILogger<HttpHolidayService>>(), holidayConfig);
+            _holidayService = new HttpHolidayService(_cache, new HttpClient(_holidayHandler), Substitute.For<ILogger<HttpHolidayService>>(), holidayConfig, new TestTimeService());
             _service = new CacheRefreshService(_dealService, _snelrandDealService, _giftCardService, _holidayService, _logger);
 
             _dealUrl = StpFoodBlazor.Helpers.Helper.GetUrl("Deals");

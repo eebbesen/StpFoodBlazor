@@ -48,7 +48,8 @@ namespace StpFoodBlazor.Helpers
             return $"{sheetsUrl}/?sheet_id={sheetId}&tab_name={tabName}";
         }
 
-        public static HolidayDisplay[] BuildHolidayStrings(Dictionary<string, string[]> holidays)
+        // today is the current date in Central time, from ITimeService.GetCurrentDate()
+        public static HolidayDisplay[] BuildHolidayStrings(Dictionary<string, string[]> holidays, DateTime today)
         {
             if (holidays == null || holidays.Count == 0)
             {
@@ -65,7 +66,7 @@ namespace StpFoodBlazor.Helpers
             {
                 var parsed = DateTime.Parse(holiday.Key, CultureInfo.InvariantCulture);
                 var isToday = parsed.ToString(DATE_DASH_FORMAT, CultureInfo.InvariantCulture)
-                    .Equals(DateTime.Now.ToString(DATE_DASH_FORMAT, CultureInfo.InvariantCulture));
+                    .Equals(today.ToString(DATE_DASH_FORMAT, CultureInfo.InvariantCulture));
 
                 var holidayDisplay = new HolidayDisplay
                 {

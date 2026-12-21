@@ -104,6 +104,7 @@
         var filter = new DealFilter
         {
             Deals = allDeals,
+            Today = TimeServiceImpl.GetCurrentDate(),
             Day = selectedDayOfWeek,
             HappyHour = happyHour,
             AlcoholOnly = alcoholOnly,

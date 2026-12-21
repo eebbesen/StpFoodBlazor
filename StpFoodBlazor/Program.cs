@@ -80,6 +80,8 @@ builder.Services.AddRazorComponents()
     .AddInteractiveServerComponents()
     .AddInteractiveWebAssemblyComponents();
 builder.Services.AddMemoryCache();
+// TimeService converts this clock to Central time; tests swap in a fixed clock
+builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddScoped<ITimeService, TimeService>();
 
 builder.Services.AddHttpClient<HttpDealService>().AddStandardResilienceHandler();
