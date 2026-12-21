@@ -28,7 +28,7 @@ namespace StpFoodBlazor.Services
 
         public async Task<Dictionary<string, string[]>> GetTodaysHolidaysAsync() =>
             await memoryCache.GetOrFetchAsync(
-                CacheKeys.Holidays,
+                CacheKeys.HolidaysToday(timeService.GetCurrentDate().ToString("MM-dd", System.Globalization.CultureInfo.InvariantCulture)),
                 () => httpClient.GetFromJsonAsync<Dictionary<string, string[]>>(_baseUrl + "/today/"),
                 GetExpiry(),
                 logger,
@@ -36,7 +36,7 @@ namespace StpFoodBlazor.Services
 
         public async Task<Dictionary<string, string[]>> GetHolidaysRangeAsync(string startDate, string endDate) =>
             await memoryCache.GetOrFetchAsync(
-                CacheKeys.Holidays,
+                CacheKeys.HolidaysRange(startDate, endDate),
                 () => httpClient.GetFromJsonAsync<Dictionary<string, string[]>>($"{_baseUrl}/range/?startDate={startDate}&endDate={endDate}"),
                 GetExpiry(),
                 logger,

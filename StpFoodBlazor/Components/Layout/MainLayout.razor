@@ -77,10 +77,8 @@
         {
             giftCards = await GiftCardServiceImpl.GetGiftCardsAsync();
             var today = TimeServiceImpl.GetCurrentDate();
-            var twoMoreDays = today.AddDays(2);
-            Dictionary<string, string[]> holidayData = await HolidayServiceImpl.GetHolidaysRangeAsync(
-                today.ToString("MM-dd", System.Globalization.CultureInfo.InvariantCulture),
-                twoMoreDays.ToString("MM-dd", System.Globalization.CultureInfo.InvariantCulture));
+            var (startDate, endDate) = Helper.GetHolidayBannerRange(today);
+            Dictionary<string, string[]> holidayData = await HolidayServiceImpl.GetHolidaysRangeAsync(startDate, endDate);
             holidayStrings = Helper.BuildHolidayStrings(holidayData, today);
         }
         catch (Exception ex)

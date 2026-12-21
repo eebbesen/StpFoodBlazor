@@ -213,5 +213,30 @@ namespace StpFoodBlazorTest.Endpoints
             Assert.False(response.Keys[CacheKeys.GiftCards]);
             Assert.False(response.Keys[CacheKeys.Holidays]);
         }
+
+        [Fact]
+        public void Handle_RemovesEveryHolidayEntry_WhenHolidaysKeySpecified()
+        {
+            _cache.Set(CacheKeys.HolidaysToday("12-20"), new object());
+            _cache.Set(CacheKeys.HolidaysRange("12-20", "12-22"), new object());
+            _cache.Set(CacheKeys.Deals, new object());
+
+            CacheEndpoints.Handle(_httpContext, _cache, _loggerFactory, _config, _refreshService, CacheKeys.Holidays);
+
+            Assert.False(_cache.TryGetValue(CacheKeys.HolidaysToday("12-20"), out _));
+            Assert.False(_cache.TryGetValue(CacheKeys.HolidaysRange("12-20", "12-22"), out _));
+            Assert.True(_cache.TryGetValue(CacheKeys.Deals, out _));
+        }
+
+        [Fact]
+        public void HandleStatus_ShowsHolidaysWarm_WhenAnyHolidayEntryIsCached()
+        {
+            _cache.Set(CacheKeys.HolidaysRange("12-20", "12-22"), new object());
+
+            var result = CacheEndpoints.HandleStatus(_httpContext, _cache, _loggerFactory, _config);
+
+            var response = Assert.IsType<Ok<CacheStatusResponse>>(result).Value!;
+            Assert.True(response.Keys[CacheKeys.Holidays]);
+        }
     }
 }

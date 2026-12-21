@@ -117,6 +117,13 @@ namespace StpFoodBlazorTest.Helpers
         }
 
         [Fact]
+        public void GetHolidayBannerRange_ShouldCoverTodayAndTheNextTwoDays()
+        {
+            Assert.Equal(("12-20", "12-22"), Helper.GetHolidayBannerRange(new DateTime(2026, 12, 20)));
+            Assert.Equal(("12-30", "01-01"), Helper.GetHolidayBannerRange(new DateTime(2026, 12, 30, 23, 0, 0)));
+        }
+
+        [Fact]
         public void BuildHolidayStrings_ShouldLabelTodayFromTheDateGiven()
         {
             var holidays = new Dictionary<string, string[]>

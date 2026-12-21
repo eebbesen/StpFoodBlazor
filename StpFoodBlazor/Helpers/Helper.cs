@@ -48,6 +48,11 @@ namespace StpFoodBlazor.Helpers
             return $"{sheetsUrl}/?sheet_id={sheetId}&tab_name={tabName}";
         }
 
+        // The food day banner shows today and the next two days, as MM-dd for feastival's range endpoint
+        public static (string StartDate, string EndDate) GetHolidayBannerRange(DateTime today) =>
+            (today.ToString(DATE_DASH_FORMAT, CultureInfo.InvariantCulture),
+                today.AddDays(2).ToString(DATE_DASH_FORMAT, CultureInfo.InvariantCulture));
+
         // today is the current date in Central time, from ITimeService.GetCurrentDate()
         public static HolidayDisplay[] BuildHolidayStrings(Dictionary<string, string[]> holidays, DateTime today)
         {

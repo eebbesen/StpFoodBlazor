@@ -32,6 +32,8 @@ namespace StpFoodBlazorTest.Services
         private readonly string _giftCardUrl;
         private readonly string _holidayUrl;
 
+        private readonly TestTimeService _timeService = new() { CurrentDate = new DateTime(2026, 12, 30) };
+
         public CacheRefreshServiceTests()
         {
             Environment.SetEnvironmentVariable("APPCONFIG__SHEETSURL", "http://test-sheets-url");
@@ -65,13 +67,13 @@ namespace StpFoodBlazorTest.Services
             _dealService = new HttpDealService(_cache, new HttpClient(_dealHandler), Substitute.For<ILogger<HttpDealService>>(), dealConfig);
             _snelrandDealService = new HttpSnelrandDealService(_cache, new HttpClient(_snelrandDealHandler), Substitute.For<ILogger<HttpSnelrandDealService>>(), dealConfig);
             _giftCardService = new HttpGiftCardService(_cache, new HttpClient(_giftCardHandler), Substitute.For<ILogger<HttpGiftCardService>>(), giftCardConfig);
-            _holidayService = new HttpHolidayService(_cache, new HttpClient(_holidayHandler), Substitute.For<ILogger<HttpHolidayService>>(), holidayConfig, new TestTimeService());
-            _service = new CacheRefreshService(_dealService, _snelrandDealService, _giftCardService, _holidayService, _logger);
+            _holidayService = new HttpHolidayService(_cache, new HttpClient(_holidayHandler), Substitute.For<ILogger<HttpHolidayService>>(), holidayConfig, _timeService);
+            _service = new CacheRefreshService(_dealService, _snelrandDealService, _giftCardService, _holidayService, _timeService, _logger);
 
             _dealUrl = StpFoodBlazor.Helpers.Helper.GetUrl("Deals");
             _snelrandDealUrl = StpFoodBlazor.Helpers.Helper.GetUrl("deals_snelrand");
             _giftCardUrl = StpFoodBlazor.Helpers.Helper.GetUrl("giftcards");
-            _holidayUrl = "http://test-holiday-url/today/";
+            _holidayUrl = "http://test-holiday-url/range/?startDate=12-30&endDate=01-01";
         }
 
         [Fact]
@@ -138,7 +140,9 @@ namespace StpFoodBlazorTest.Services
 
             await _service.RefreshAsync([CacheKeys.Holidays]);
 
-            Assert.True(_cache.TryGetValue(CacheKeys.Holidays, out _));
+            // Warms the banner's range for the Central date, across New Year
+            Assert.True(_cache.TryGetValue(CacheKeys.HolidaysRange("12-30", "01-01"), out _));
+            Assert.False(_cache.TryGetValue(CacheKeys.HolidaysToday("12-30"), out _));
         }
 
         [Fact]

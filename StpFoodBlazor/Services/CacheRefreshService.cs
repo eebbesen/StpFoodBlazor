@@ -1,3 +1,5 @@
+using StpFoodBlazor.Helpers;
+
 namespace StpFoodBlazor.Services
 {
     public class CacheRefreshService(
@@ -5,6 +7,7 @@ namespace StpFoodBlazor.Services
         HttpSnelrandDealService snelrandDealService,
         HttpGiftCardService giftCardService,
         HttpHolidayService holidayService,
+        ITimeService timeService,
         ILogger<CacheRefreshService> logger) : ICacheRefreshService
     {
         public async Task RefreshAsync(string[] keys)
@@ -25,7 +28,9 @@ namespace StpFoodBlazor.Services
                             await giftCardService.GetGiftCardsAsync();
                             break;
                         case CacheKeys.Holidays:
-                            await holidayService.GetTodaysHolidaysAsync();
+                            // Warm the range the site's banner asks for
+                            var (startDate, endDate) = Helper.GetHolidayBannerRange(timeService.GetCurrentDate());
+                            await holidayService.GetHolidaysRangeAsync(startDate, endDate);
                             break;
                     }
                     logger.LogInformation("Cache refreshed for key '{Key}'.", key);
