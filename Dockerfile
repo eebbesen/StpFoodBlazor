@@ -13,6 +13,10 @@ COPY scripts/resolve-version.sh scripts/
 # If the version can't be found, the build still succeeds and reports 0.0.0-alpha.0.
 ARG MINVER_VERSION=""
 ARG RENDER_GIT_COMMIT=""
+# Docker caches the version step when the commit and files are unchanged, so a tag pushed
+# after the commit was first built would be missed. This list of the repo's refs changes
+# whenever a tag (or branch) is pushed, which forces the version step to rerun.
+ADD https://github.com/eebbesen/StpFoodBlazor.git/info/refs?service=git-upload-pack /tmp/git-refs
 RUN VERSION="$(sh scripts/resolve-version.sh || true)" && \
     echo "Building version: ${VERSION:-unknown}" && \
     dotnet publish StpFoodBlazor/StpFoodBlazor.csproj \
