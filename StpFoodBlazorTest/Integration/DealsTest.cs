@@ -1,5 +1,6 @@
 using OpenQA.Selenium;
 using OpenQA.Selenium.Support.UI;
+using StpFoodBlazor.Services;
 using System;
 using System.Linq;
 
@@ -20,7 +21,8 @@ namespace StpFoodBlazorTest.Integration
                 try
                 {
                     SelectElement select = new(Driver.FindElement(By.Id("day-of-week-select")));
-                    Assert.Equal(DateTime.Now.DayOfWeek.ToString(), select.SelectedOption.Text);
+                    // The app picks the day in Central time; the build machine may be on UTC
+                    Assert.Equal(new TimeService(TimeProvider.System).GetDayOfWeek(), select.SelectedOption.Text);
                 }
                 catch (StaleElementReferenceException)
                 {
@@ -57,12 +59,11 @@ namespace StpFoodBlazorTest.Integration
 
                 Assert.NotNull(body);
 
-                // wait.Until(d => d.FindElement(By.Id("messages")).Text.Length > 10);
+                wait.Until(d => d.FindElement(By.Id("messages")).Text.Length > 10);
 
-                // var messages = Driver.FindElement(By.Id("messages"));
-                // Assert.True(messages.Text.Length > 10);
-                // Assert.Equal("Today:", messages.FindElements(By.TagName("strong"))[0].GetAttribute("innerHTML"));
-
+                var messages = Driver.FindElement(By.Id("messages"));
+                Assert.True(messages.Text.Length > 10);
+                Assert.Equal("Today:", messages.FindElements(By.TagName("strong"))[0].GetAttribute("innerHTML"));
 
                 AssertCommon();
             }
