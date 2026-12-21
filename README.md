@@ -83,6 +83,18 @@ The backing Google Sheet requires the following tabs and corresponding column he
         -e APPCONFIG__HOLIDAYURL=https://DOMAIN.azurewebsites.net/api \
         stpfoodblazor
 
+The image has no git history, so the build runs [scripts/resolve-version.sh](scripts/resolve-version.sh) to get the MinVer version from the repo's tags on GitHub. On Render it versions the deployed commit (`RENDER_GIT_COMMIT`); elsewhere it uses the tip of `main`. Pass `--build-arg MINVER_VERSION=x.y.z` to set the version yourself.
+
+### Remote (Render)
+
+Pushing a release tag deploys to Render through [.github/workflows/render-deploy.yml](.github/workflows/render-deploy.yml). Merge the PR first, then tag `main`:
+
+    git checkout main && git pull
+    git tag 0.12.0
+    git push origin 0.12.0
+
+The workflow runs the tests, then calls Render's deploy hook for the tagged commit, so the About page shows exactly `0.12.0`. It needs the `RENDER_DEPLOY_HOOK_URL` repository secret (from the Render service's Settings > Deploy Hook), and Render's Auto-Deploy should be off so merges to `main` don't deploy on their own.
+
 ### Remote (Fly.io)
 
 See [DEVELOPER.md](DEVELOPER.md) for deployment instructions.
