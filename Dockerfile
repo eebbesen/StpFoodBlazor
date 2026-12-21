@@ -5,13 +5,20 @@ COPY StpFoodBlazor/StpFoodBlazor.csproj StpFoodBlazor/
 RUN dotnet restore StpFoodBlazor/StpFoodBlazor.csproj
 
 COPY StpFoodBlazor/ StpFoodBlazor/
-# .git isn't in the build context, so MinVer can't read tags here.
-# Pass the version in, e.g. --build-arg MINVER_VERSION=$(minver); otherwise it's 0.0.0-alpha.0
+COPY scripts/resolve-version.sh scripts/
+
+# .git isn't in the build context (and Render's clone is shallow), so MinVer can't read tags here.
+# resolve-version.sh works out the version from the public repo's history instead.
+# Pass --build-arg MINVER_VERSION=x.y.z to skip that. Render passes RENDER_GIT_COMMIT automatically.
+# If the version can't be found, the build still succeeds and reports 0.0.0-alpha.0.
 ARG MINVER_VERSION=""
-RUN dotnet publish StpFoodBlazor/StpFoodBlazor.csproj \
-    -c Release \
-    -o /app/publish \
-    -p:MinVerVersionOverride="${MINVER_VERSION}"
+ARG RENDER_GIT_COMMIT=""
+RUN VERSION="$(sh scripts/resolve-version.sh || true)" && \
+    echo "Building version: ${VERSION:-unknown}" && \
+    dotnet publish StpFoodBlazor/StpFoodBlazor.csproj \
+        -c Release \
+        -o /app/publish \
+        -p:MinVerVersionOverride="${VERSION}"
 
 FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS runtime
 WORKDIR /app
