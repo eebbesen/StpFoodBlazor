@@ -125,8 +125,12 @@ Set required secrets via the CLI (never commit these):
 
 ## Versioning
 
-Modify `InformationalVersion` in [StpFoodBlazor.csproj](./StpFoodBlazor/StpFoodBlazor.csproj)
+The version on the About page comes from git tags via [MinVer](https://github.com/adamralph/minver). To release, tag the commit and push the tag:
 
+    git tag 0.12.0
+    git push origin 0.12.0
+
+A tagged commit builds as `0.12.0`. Later untagged commits build as `0.12.1-alpha.0.N`, where N is the number of commits since the tag, followed by `+` and the commit sha. GitHub Actions checkouts use `fetch-depth: 0` so builds can see the tags. Docker builds have no git history, so pass the version in with `--build-arg MINVER_VERSION=$(minver)` (from `dotnet tool install --global minver-cli`); without it the version is `0.0.0-alpha.0`.
 
 ## General
 

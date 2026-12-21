@@ -32,6 +32,8 @@ jobs:
 
     steps:
     - uses: actions/checkout@v4
+      with:
+        fetch-depth: 0 # MinVer needs the git tags to compute the version
     # need to uncomment this if you want to run act
     # - uses: browser-actions/setup-chrome@v1
     #   with:
