@@ -285,9 +285,9 @@ namespace StpFoodBlazorTest.Helpers
 
             DealEvent[] filteredDeals = filter.Filter();
 
-            Assert.True(filteredDeals.Any(deal =>
+            Assert.Contains(filteredDeals, deal =>
                 DateTime.TryParse(deal.Start, System.Globalization.CultureInfo.InvariantCulture, System.Globalization.DateTimeStyles.None, out var s) &&
-                s > DateTime.Now.AddDays(1)));
+                s > DateTime.Now.AddDays(1));
 
             Assert.DoesNotContain(filteredDeals, deal =>
                 DateTime.TryParse(deal.Start, System.Globalization.CultureInfo.InvariantCulture, System.Globalization.DateTimeStyles.None, out var s) &&
