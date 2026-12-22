@@ -49,6 +49,9 @@ jobs:
       run: dotnet build --no-restore
     # single step so app server logs will stream to the console during test run
     - name: Test
+      env:
+        # only show app errors in the test output; use Information to debug a Selenium failure
+        Logging__Console__LogLevel__Default: Error
       run: |
         echo "SKIP_AZURE_KEYVAULT: $SKIP_AZURE_KEYVAULT"
         echo "ASPNETCORE_ENVIRONMENT: $ASPNETCORE_ENVIRONMENT"
