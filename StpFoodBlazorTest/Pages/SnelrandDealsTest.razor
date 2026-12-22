@@ -7,12 +7,12 @@
 @using StpFoodBlazorTest.Services
 
 @code {
-    private TestContext ctx;
+    private BunitContext ctx;
     private TestTimeService timeService = new TestTimeService();
 
     public SnelrandDealsTest()
     {
-        ctx = new TestContext();
+        ctx = new BunitContext();
         // The main page's service returns nothing, so any rows must come from the Snelling service.
         ctx.Services.AddSingleton<IDealService>(new TestDealService { NoRecords = true });
         ctx.Services.AddSingleton<ISnelrandDealService>(new TestSnelrandDealService());
@@ -86,7 +86,7 @@
         Assert.NotNull(cut.Find("section.passport-programs"));
     }
 
-    private IElement getElements(IRenderedFragment cut)
+    private IElement getElements(IRenderedComponent<IComponent> cut)
     {
         cut.WaitForElement("#deals_table_body", TimeSpan.FromSeconds(5));
         return cut.Find("#deals_table_body");

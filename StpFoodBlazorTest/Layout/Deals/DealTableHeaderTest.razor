@@ -4,11 +4,11 @@
 @using AngleSharp.Dom
 
 @code {
-    private TestContext ctx;
+    private BunitContext ctx;
 
     public DealTableHeaderTest()
     {
-        ctx = new TestContext();
+        ctx = new BunitContext();
     }
 
     [Fact]
@@ -49,7 +49,7 @@
         header.Children[2].MarkupMatches("<div role=\"columnheader\" class=\"col\">Deal</div>");
     }
 
-    private IRenderedFragment RenderDealTableHead(string dow, bool upcoming = false)
+    private IRenderedComponent<IComponent> RenderDealTableHead(string dow, bool upcoming = false)
     {
         return ctx.Render(@<DealTableHeader selectedDayOfWeek=@dow upcoming=@upcoming />);
     }

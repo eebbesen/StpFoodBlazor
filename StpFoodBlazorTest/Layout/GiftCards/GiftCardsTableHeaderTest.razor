@@ -4,11 +4,11 @@
 @using StpFoodBlazor.Components
 
 @code {
-    private TestContext ctx;
+    private BunitContext ctx;
 
     public GiftCardsTableHeaderTest()
     {
-        ctx = new TestContext();
+        ctx = new BunitContext();
     }
 
     [Fact]
@@ -28,6 +28,6 @@
 
     private IRenderedComponent<GiftCardsTableHeader> RenderGiftCardTableHead()
     {
-        return ctx.RenderComponent<GiftCardsTableHeader>();
+        return ctx.Render<GiftCardsTableHeader>();
     }
 }

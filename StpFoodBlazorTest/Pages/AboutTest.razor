@@ -3,10 +3,10 @@
 @using StpFoodBlazorTest.Services
 
 @code {
-    private TestContext ctx;
+    private BunitContext ctx;
     public AboutTest()
     {
-        ctx = new TestContext();
+        ctx = new BunitContext();
         ctx.Services.AddSingleton<IDealService>(new TestDealService());
         ctx.Services.AddSingleton<IHolidayService>(new TestHolidayService());
         ctx.Services.AddSingleton<ITimeService>(new TestTimeService());
@@ -19,7 +19,7 @@
     [Fact]
     public void AboutShouldDisplayText()
     {
-        using var ctx = new TestContext();
+        using var ctx = new BunitContext();
         var cut = ctx.Render(@<About />);
         var paraElm = cut.Find("div.container");
 

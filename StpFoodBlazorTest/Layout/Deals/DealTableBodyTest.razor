@@ -4,7 +4,7 @@
 @using AngleSharp.Dom
 
 @code {
-  private TestContext ctx;
+  private BunitContext ctx;
   private DealEvent[] sharedDeals = new DealEvent[]
   {
       new DealEvent { Name = "Urban Wok", Day = "Wednesday",
@@ -20,7 +20,7 @@
 
   public DealTableBodyTest()
   {
-      ctx = new TestContext();
+      ctx = new BunitContext();
   }
 
   [Fact]
@@ -75,7 +75,7 @@
       Assert.Contains("Free doner kabob on World Kebab Day", body.Children[0].Children[2].TextContent);
   }
 
-  private IRenderedFragment RenderDealTableBody(string dow, bool upcoming, DealEvent[] deals)
+  private IRenderedComponent<IComponent> RenderDealTableBody(string dow, bool upcoming, DealEvent[] deals)
   {
       return ctx.Render(@<DealTableBody selectedDayOfWeek=@dow deals=@deals upcoming=upcoming />);
   }
