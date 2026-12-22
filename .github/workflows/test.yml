@@ -43,8 +43,10 @@ jobs:
       uses: actions/setup-dotnet@v4
       with:
         dotnet-version: 10.0.x
-    - name: Restore dependencies
-      run: dotnet restore
+    # NuGet audits direct and transitive packages during restore. Fail on known high (NU1903)
+    # and critical (NU1904) vulnerabilities; low and moderate ones stay warnings.
+    - name: Restore dependencies and check for vulnerabilities
+      run: dotnet restore -warnaserror:"NU1903;NU1904"
     - name: Build
       run: dotnet build --no-restore
     # single step so app server logs will stream to the console during test run
