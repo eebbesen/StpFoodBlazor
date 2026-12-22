@@ -9,12 +9,12 @@
 
 @code {
 
-    private TestContext ctx;
+    private BunitContext ctx;
     private TestTimeService timeService = new TestTimeService();
 
     public DealsTest()
     {
-        ctx = new TestContext();
+        ctx = new BunitContext();
         ctx.Services.AddSingleton<IDealService>(new TestDealService());
         ctx.Services.AddSingleton<IHolidayService>(new TestHolidayService());
         ctx.Services.AddSingleton<ITimeService>(timeService);
@@ -207,7 +207,7 @@
         cut.WaitForElement("#deals_table_body");
         var dowSelect = (IHtmlSelectElement)cut.Find("#day-of-week-select");
 
-        dowSelect.Change("Monday");
+        dowSelect.Change("monday");
         cut.WaitForState(() => ((IHtmlSelectElement)cut.Find("#day-of-week-select")).Value == "monday",
             TimeSpan.FromSeconds(5));
 
@@ -222,7 +222,7 @@
         cut.WaitForElement("#deals_table_body");
         var dowSelect = (IHtmlSelectElement)cut.Find("#day-of-week-select");
 
-        dowSelect.Change("Friday");
+        dowSelect.Change("friday");
         cut.WaitForState(() => ((IHtmlSelectElement)cut.Find("#day-of-week-select")).Value == "friday",
             TimeSpan.FromSeconds(5));
 
@@ -270,7 +270,7 @@
         cut.WaitForElement("#deals_table_body");
         var dowSelect = (IHtmlSelectElement)cut.Find("#day-of-week-select");
 
-        dowSelect.Change("Friday");
+        dowSelect.Change("friday");
         cut.WaitForState(() => ((IHtmlSelectElement)cut.Find("#day-of-week-select")).Value == "friday",
             TimeSpan.FromSeconds(5));
 
@@ -311,7 +311,7 @@
         Assert.NotNull(section);
     }
 
-    private IElement getElements(IRenderedFragment cut)
+    private IElement getElements(IRenderedComponent<IComponent> cut)
     {
         cut.WaitForElement("#deals_table_body", TimeSpan.FromSeconds(5));
         return cut.Find("#deals_table_body");

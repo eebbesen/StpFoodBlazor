@@ -2,12 +2,12 @@
 @implements IDisposable
 
 @code {
-    private TestContext ctx;
-    private IRenderedFragment cut;
+    private BunitContext ctx;
+    private IRenderedComponent<IComponent> cut;
 
     public PassportProgramsTest()
     {
-        ctx = new TestContext();
+        ctx = new BunitContext();
         cut = ctx.Render(@<PassportPrograms />);
     }
 
