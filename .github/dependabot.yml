@@ -1,0 +1,34 @@
+# Opens PRs for outdated dependencies.
+# Options: https://docs.github.com/en/code-security/reference/supply-chain-security/dependabot-options-reference
+version: 2
+updates:
+  # Both projects, found through StpFoodBlazor.sln
+  - package-ecosystem: nuget
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      # One PR for routine updates; each major update gets its own
+      nuget-minor-and-patch:
+        update-types:
+          - minor
+          - patch
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      github-actions:
+        patterns:
+          - '*'
+
+  - package-ecosystem: docker
+    directory: /
+    schedule:
+      interval: weekly
+    ignore:
+      # The .NET images have to match the projects' TargetFramework, so move to a new major by hand
+      - dependency-name: '*'
+        update-types:
+          - version-update:semver-major
