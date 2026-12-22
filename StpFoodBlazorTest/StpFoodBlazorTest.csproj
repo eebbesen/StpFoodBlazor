@@ -15,8 +15,8 @@
 	</ItemGroup>
 
 	<ItemGroup>
-		<PackageReference Include="AngleSharp" Version="1.5.0" />
-		<PackageReference Include="bunit" Version="1.38.5" />
+		<PackageReference Include="AngleSharp" Version="1.10.1" />
+		<PackageReference Include="bunit" Version="2.15.2" />
 		<PackageReference Include="Microsoft.Extensions.Validation" Version="10.0.16" />
 		<PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.5.1" />
 		<PackageReference Include="coverlet.collector" Version="10.0.0">
