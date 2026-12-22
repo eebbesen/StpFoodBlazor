@@ -128,18 +128,18 @@
     }
 
     [Fact]
-    public void DealsShouldIncludeHappyHourWhenCheckedThursday()
+    public async Task DealsShouldIncludeHappyHourWhenCheckedThursday()
     {
         timeService.DayOfWeek = DayOfWeek.Thursday.ToString();
         var cut = ctx.Render(@<Deals />);
         var elements = getElements(cut);
-        cut.Find("#happy-hour-checkbox").Change(true);
+        await cut.Find("#happy-hour-checkbox").ChangeAsync(true);
 
         Assert.Contains("bi-clock", elements.InnerHtml);
     }
 
     [Fact]
-    public void DealsShouldIncludeUpcomingWhenChecked()
+    public async Task DealsShouldIncludeUpcomingWhenChecked()
     {
         timeService.DayOfWeek = DayOfWeek.Saturday.ToString();
         TestDealService testDealService = new TestDealService();
@@ -159,19 +159,19 @@
         var elements = getElements(cut);
         Assert.Equal(0, elements.ChildElementCount);
 
-        cut.Find("#upcoming-checkbox").Change(true);
+        await cut.Find("#upcoming-checkbox").ChangeAsync(true);
 
         Assert.Equal(1, elements.ChildElementCount);
     }
 
     [Fact]
-    public void DealsShouldShowDateColumnHeaderWhenUpcomingChecked()
+    public async Task DealsShouldShowDateColumnHeaderWhenUpcomingChecked()
     {
         timeService.DayOfWeek = DayOfWeek.Saturday.ToString();
         var cut = ctx.Render(@<Deals />);
         getElements(cut);
 
-        cut.Find("#upcoming-checkbox").Change(true);
+        await cut.Find("#upcoming-checkbox").ChangeAsync(true);
         cut.WaitForState(() => cut.Find("#deals_table_header").Children[0].InnerHtml == "Date",
             TimeSpan.FromSeconds(5));
 
@@ -201,13 +201,13 @@
     }
 
     [Fact]
-    public void DealsShouldChangeWhenNewValueSelectedMonday()
+    public async Task DealsShouldChangeWhenNewValueSelectedMonday()
     {
         var cut = ctx.Render(@<Deals />);
         cut.WaitForElement("#deals_table_body");
         var dowSelect = (IHtmlSelectElement)cut.Find("#day-of-week-select");
 
-        dowSelect.Change("monday");
+        await dowSelect.ChangeAsync("monday");
         cut.WaitForState(() => ((IHtmlSelectElement)cut.Find("#day-of-week-select")).Value == "monday",
             TimeSpan.FromSeconds(5));
 
@@ -216,13 +216,13 @@
     }
 
     [Fact]
-    public void DealsShouldChangeWhenNewValueSelectedFriday()
+    public async Task DealsShouldChangeWhenNewValueSelectedFriday()
     {
         var cut = ctx.Render(@<Deals />);
         cut.WaitForElement("#deals_table_body");
         var dowSelect = (IHtmlSelectElement)cut.Find("#day-of-week-select");
 
-        dowSelect.Change("friday");
+        await dowSelect.ChangeAsync("friday");
         cut.WaitForState(() => ((IHtmlSelectElement)cut.Find("#day-of-week-select")).Value == "friday",
             TimeSpan.FromSeconds(5));
 
@@ -231,13 +231,13 @@
     }
 
     [Fact]
-    public void DealsShouldSortByDay()
+    public async Task DealsShouldSortByDay()
     {
         var cut = ctx.Render(@<Deals />);
         cut.WaitForElement("#deals_table_body");
         var dowSelect = (IHtmlSelectElement)cut.Find("#day-of-week-select");
 
-        dowSelect.Change(""); // All value in the select is ""
+        await dowSelect.ChangeAsync(""); // All value in the select is ""
         cut.WaitForState(() => ((IHtmlSelectElement)cut.Find("#day-of-week-select")).Value == "",
             TimeSpan.FromSeconds(5));
 
@@ -248,13 +248,13 @@
     }
 
     [Fact]
-    public void DealsShouldShowDayColumnWhenAllDays()
+    public async Task DealsShouldShowDayColumnWhenAllDays()
     {
         var cut = ctx.Render(@<Deals />);
         cut.WaitForElement("#deals_table_body");
         var dowSelect = (IHtmlSelectElement)cut.Find("#day-of-week-select");
 
-        dowSelect.Change(""); // All value in the select is ""
+        await dowSelect.ChangeAsync(""); // All value in the select is ""
 
         var elements = getElements(cut);
         Assert.Equal(107, elements.ChildElementCount);
@@ -264,13 +264,13 @@
     }
 
     [Fact]
-    public void DealsShouldNotShowDayColumnWhenNotAllDays()
+    public async Task DealsShouldNotShowDayColumnWhenNotAllDays()
     {
         var cut = ctx.Render(@<Deals />);
         cut.WaitForElement("#deals_table_body");
         var dowSelect = (IHtmlSelectElement)cut.Find("#day-of-week-select");
 
-        dowSelect.Change("friday");
+        await dowSelect.ChangeAsync("friday");
         cut.WaitForState(() => ((IHtmlSelectElement)cut.Find("#day-of-week-select")).Value == "friday",
             TimeSpan.FromSeconds(5));
 
@@ -282,12 +282,12 @@
     }
 
     [Fact]
-    public void DealsShouldWrapDealInURLSunday()
+    public async Task DealsShouldWrapDealInURLSunday()
     {
         timeService.DayOfWeek = DayOfWeek.Sunday.ToString();
         var cut = ctx.Render(@<Deals />);
         getElements(cut);
-        cut.Find("#happy-hour-checkbox").Change(true);
+        await cut.Find("#happy-hour-checkbox").ChangeAsync(true);
         var elements = getElements(cut);
         var dealCellHtml = elements.Children[10].Children[1].InnerHtml;
 

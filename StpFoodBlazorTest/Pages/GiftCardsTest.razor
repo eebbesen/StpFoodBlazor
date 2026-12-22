@@ -96,7 +96,7 @@
     }
 
     [Fact]
-    public void GiftCardsShouldSortByEndDateWhenEndsSortSelected()
+    public async Task GiftCardsShouldSortByEndDateWhenEndsSortSelected()
     {
         timeService.CurrentDate = new DateTime(2024, 12, 10);
         var cut = ctx.Render(@<GiftCards />);
@@ -107,7 +107,7 @@
         Assert.Contains("btn-primary", placeSortButton.ClassList);
         Assert.Contains("btn-outline-primary", endsSortButton.ClassList);
 
-        endsSortButton.Click();
+        await endsSortButton.ClickAsync(new MouseEventArgs());
 
         var elements = getElements(cut);
 

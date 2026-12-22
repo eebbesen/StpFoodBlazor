@@ -21,12 +21,12 @@
     }
 
     [Fact]
-    public void ShouldExpandWhenToggleClicked()
+    public async Task ShouldExpandWhenToggleClicked()
     {
         var cut = ctx.Render(@<NavMenu />);
 
         var toggle = cut.Find("button.navbar-toggler");
-        toggle.Click();
+        await toggle.ClickAsync(new MouseEventArgs());
 
         var navMenuContent = cut.Find("#nav-menu-content");
 
@@ -35,13 +35,13 @@
     }
 
     [Fact]
-    public void ShouldCollapseWhenToggleClickedTwice()
+    public async Task ShouldCollapseWhenToggleClickedTwice()
     {
         var cut = ctx.Render(@<NavMenu />);
 
         var toggle = cut.Find("button.navbar-toggler");
-        toggle.Click();
-        toggle.Click();
+        await toggle.ClickAsync(new MouseEventArgs());
+        await toggle.ClickAsync(new MouseEventArgs());
 
         var navMenuContent = cut.Find("#nav-menu-content");
 
