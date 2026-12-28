@@ -30,11 +30,11 @@
     }
 
     [Fact]
-    public void ShouldRenderFourCards()
+    public void ShouldRenderThreeCards()
     {
         var cards = cut.FindAll("a.passport-card");
 
-        Assert.Equal(4, cards.Count);
+        Assert.Equal(3, cards.Count);
     }
 
     [Fact]
@@ -84,15 +84,6 @@
 
         Assert.Contains("Dumpling Passport", card.InnerHtml);
         Assert.Contains("Dumpling Passport", card.GetAttribute("aria-label"));
-    }
-
-    [Fact]
-    public void ShouldRenderPuckCard()
-    {
-        var card = cut.Find(".card-puck");
-
-        Assert.Contains("Puck Passport", card.InnerHtml);
-        Assert.Contains("Puck Passport", card.GetAttribute("aria-label"));
     }
 
     [Fact]
