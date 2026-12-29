@@ -62,7 +62,7 @@ jobs:
         dotnet test --settings ../StpFoodBlazor/StpFoodBlazorTest/tests.runsettings \
         --no-build --collect "XPlat Code Coverage"
     - name: ReportGenerator with coverage gate
-      uses: danielpalme/ReportGenerator-GitHub-Action@5.6.3
+      uses: danielpalme/ReportGenerator-GitHub-Action@v5.6.4
       if: always()
       with:
         reports: "${{ env.TEST_RESULTS_PATH }}/**/coverage.opencover.xml"
