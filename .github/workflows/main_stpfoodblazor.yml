@@ -79,7 +79,7 @@ jobs:
           name: .net-app
 
       - name: Login to Azure
-        uses: azure/login@v2
+        uses: azure/login@v3
         with:
           client-id: ${{ secrets.AZUREAPPSERVICE_CLIENTID_8A1704E463CD4148957921C5232EDFE2 }}
           tenant-id: ${{ secrets.AZUREAPPSERVICE_TENANTID_3A2E982F99FF40A1A7421CB0F0385572 }}
