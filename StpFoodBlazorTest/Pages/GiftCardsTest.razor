@@ -12,11 +12,11 @@
 
 @code {
 
-    private TestContext ctx;
+    private BunitContext ctx;
     private TestTimeService timeService = new TestTimeService();
     public GiftCardsTest()
     {
-        ctx = new TestContext();
+        ctx = new BunitContext();
         ctx.Services.AddSingleton<IGiftCardService>(new TestGiftCardService());
         ctx.Services.AddSingleton<ITimeService>(timeService);
     }
@@ -96,7 +96,7 @@
     }
 
     [Fact]
-    public void GiftCardsShouldSortByEndDateWhenEndsSortSelected()
+    public async Task GiftCardsShouldSortByEndDateWhenEndsSortSelected()
     {
         timeService.CurrentDate = new DateTime(2024, 12, 10);
         var cut = ctx.Render(@<GiftCards />);
@@ -107,7 +107,7 @@
         Assert.Contains("btn-primary", placeSortButton.ClassList);
         Assert.Contains("btn-outline-primary", endsSortButton.ClassList);
 
-        endsSortButton.Click();
+        await endsSortButton.ClickAsync(new MouseEventArgs());
 
         var elements = getElements(cut);
 
@@ -130,7 +130,7 @@
         Assert.Contains("No active gift card deals. These deals are most common in May/June and December.", elements.InnerHtml);
     }
 
-    private IElement getElements(IRenderedFragment cut)
+    private IElement getElements(IRenderedComponent<IComponent> cut)
     {
         return cut.WaitForElement("#giftcards_table_body", TimeSpan.FromSeconds(5));
     }

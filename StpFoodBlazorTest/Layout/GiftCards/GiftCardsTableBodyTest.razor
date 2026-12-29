@@ -4,7 +4,7 @@
 @using AngleSharp.Dom
 
 @code {
-  private TestContext ctx;
+  private BunitContext ctx;
   private GiftCard[] sharedGiftCards = new GiftCard[]
   {
       new GiftCard { Name = "Urban Wok", Deal = "Buy $25 get $25",
@@ -22,7 +22,7 @@
 
   public GiftCardsTableBodyTest()
   {
-      ctx = new TestContext();
+      ctx = new BunitContext();
   }
 
   [Fact]
@@ -44,7 +44,7 @@
       Assert.Equal("row rounded bg-secondary bg-opacity-25", body.Children[3].ClassName);
   }
 
-  private IRenderedFragment RenderGiftCardsTableBody(GiftCard[] giftcards)
+  private IRenderedComponent<IComponent> RenderGiftCardsTableBody(GiftCard[] giftcards)
   {
       return ctx.Render(@<GiftCardsTableBody giftcards=@giftcards />);
   }

@@ -7,7 +7,7 @@
 @using Bunit.JSInterop
 
 @code {
-    private TestContext ctx;
+    private BunitContext ctx;
     private NavigationManager navMan;
     private TestHolidayService holidayService = new TestHolidayService();
     private TestGiftCardService giftCardService = new TestGiftCardService();
@@ -15,7 +15,7 @@
 
     public MainLayoutTest()
     {
-        ctx = new TestContext();
+        ctx = new BunitContext();
         ctx.JSInterop.Mode = JSRuntimeMode.Loose;
         ctx.JSInterop.Setup<bool>("themeManager.initialize").SetResult(false);
         ctx.JSInterop.Setup<bool>("themeManager.toggle").SetResult(true);
@@ -24,7 +24,7 @@
         ctx.Services.AddSingleton<IHolidayService>(holidayService);
         ctx.Services.AddSingleton<IGiftCardService>(giftCardService);
         ctx.Services.AddSingleton<ITimeService>(timeService);
-        navMan = ctx.Services.GetRequiredService<FakeNavigationManager>();
+        navMan = ctx.Services.GetRequiredService<BunitNavigationManager>();
     }
 
     private Dictionary<string, string[]> CreateHolidays()
@@ -215,7 +215,7 @@
         Assert.Equal("about-nav", navbarItems.Children[3].Id);
     }
 
-    private IRenderedFragment RenderMainLayout(string route)
+    private IRenderedComponent<IComponent> RenderMainLayout(string route)
     {
         navMan.NavigateTo(route);
         return ctx.Render(@<MainLayout />);

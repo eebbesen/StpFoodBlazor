@@ -2,7 +2,7 @@
 @using StpFoodBlazor.Models
 
 @code {
-    private TestContext ctx;
+    private BunitContext ctx;
     private DealEvent deal = new DealEvent
     {
         Deal = "Great Deal",
@@ -18,7 +18,7 @@
 
     public DealEventRowDealTest()
     {
-        ctx = new TestContext();
+        ctx = new BunitContext();
     }
 
     [Fact]

@@ -31,7 +31,7 @@ jobs:
       SKIP_AZURE_KEYVAULT: true
 
     steps:
-    - uses: actions/checkout@v4
+    - uses: actions/checkout@v7
       with:
         fetch-depth: 0 # MinVer needs the git tags to compute the version
     # need to uncomment this if you want to run act
@@ -40,7 +40,7 @@ jobs:
     #     install-chromedriver: true
     #     install-dependencies: true
     - name: Setup .NET
-      uses: actions/setup-dotnet@v4
+      uses: actions/setup-dotnet@v6
       with:
         dotnet-version: 10.0.x
     # NuGet audits direct and transitive packages during restore. Fail on known high (NU1903)
@@ -62,7 +62,7 @@ jobs:
         dotnet test --settings ../StpFoodBlazor/StpFoodBlazorTest/tests.runsettings \
         --no-build --collect "XPlat Code Coverage"
     - name: ReportGenerator with coverage gate
-      uses: danielpalme/ReportGenerator-GitHub-Action@5.5.10
+      uses: danielpalme/ReportGenerator-GitHub-Action@5.6.3
       if: always()
       with:
         reports: "${{ env.TEST_RESULTS_PATH }}/**/coverage.opencover.xml"
@@ -72,28 +72,28 @@ jobs:
         tag: '${{ github.run_number }}_${{ github.run_id }}'
         customSettings: 'minimumCoverageThresholds:lineCoverage=${{ env.MIN_LINE_COVERAGE }};minimumCoverageThresholds:branchCoverage=${{ env.MIN_BRANCH_COVERAGE }}'
     - name: Upload HTML coverage report
-      uses: actions/upload-artifact@v4
+      uses: actions/upload-artifact@v7
       if: always()
       continue-on-error: true
       with:
         name: coverage_report_html
         path: "${{ env.TEST_RESULTS_PATH }}/coveragereport"
     - name: Upload Opencover XML
-      uses: actions/upload-artifact@v4
+      uses: actions/upload-artifact@v7
       if: always()
       continue-on-error: true
       with:
         name: coverage_report_xml
         path: "${{ env.TEST_RESULTS_PATH }}/**/coverage.opencover.xml"
     - name: Upload Selenium screenshots
-      uses: actions/upload-artifact@v4
+      uses: actions/upload-artifact@v7
       if: always()
       continue-on-error: true
       with:
         name: selenium_png
         path: "${{ env.TEST_ARTIFACTS_PATH }}/*.png"
     - name: Upload Selenium HTML
-      uses: actions/upload-artifact@v4
+      uses: actions/upload-artifact@v7
       if: always()
       continue-on-error: true
       with:

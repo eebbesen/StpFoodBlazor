@@ -4,13 +4,13 @@
 @using AngleSharp.Dom
 
 @code {
-    private TestContext ctx;
+    private BunitContext ctx;
 
     void OnChangeStub(ChangeEventArgs e) { }
 
     public DealFilterBarTest()
     {
-        ctx = new TestContext();
+        ctx = new BunitContext();
     }
 
     [Fact]
@@ -54,7 +54,7 @@
         Assert.True(((IHtmlInputElement)upcoming).IsChecked);
     }
 
-    private IRenderedFragment RenderDealFilterBar(string dow, bool hh, bool future, bool alc)
+    private IRenderedComponent<IComponent> RenderDealFilterBar(string dow, bool hh, bool future, bool alc)
     {
         return ctx.Render(@<DealFilterBar
             selectedDayOfWeek=@dow
