@@ -30,11 +30,11 @@
     }
 
     [Fact]
-    public void ShouldRenderThreeCards()
+    public void ShouldRenderOneCard()
     {
         var cards = cut.FindAll("a.passport-card");
 
-        Assert.Equal(3, cards.Count);
+        Assert.Single(cards);
     }
 
     [Fact]
@@ -69,30 +69,12 @@
     }
 
     [Fact]
-    public void ShouldRenderDowntownStPaulSmallBusinessCard()
+    public void ShouldRenderWinterCarnivalCard()
     {
-        var card = cut.Find(".card-dspsb");
+        var card = cut.Find(".card-winter-carnival");
 
-        Assert.Contains("Downtown Saint Paul Small Business Passport", card.InnerHtml);
-        Assert.Contains("Downtown Saint Paul Small Business Passport", card.GetAttribute("aria-label"));
-    }
-
-    [Fact]
-    public void ShouldRenderDumplingCard()
-    {
-        var card = cut.Find(".card-dumpling");
-
-        Assert.Contains("Dumpling Passport", card.InnerHtml);
-        Assert.Contains("Dumpling Passport", card.GetAttribute("aria-label"));
-    }
-
-    [Fact]
-    public void ShouldRenderVipCard()
-    {
-        var card = cut.Find(".card-vip");
-
-        Assert.Contains("VIP Pass", card.InnerHtml);
-        Assert.Contains("VIP Pass", card.GetAttribute("aria-label"));
+        Assert.Contains("Winter Carnival Passport", card.InnerHtml);
+        Assert.Contains("Winter Carnival Passport", card.GetAttribute("aria-label"));
     }
 
     [Fact]
